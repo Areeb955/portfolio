@@ -23,6 +23,7 @@ const observer = new IntersectionObserver(entries =>
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
 // Certificates
+
 const certificates = [
   {
     src: 'assets/certificates/air-eagle.jpg',
@@ -49,21 +50,22 @@ const certificates = [
     type: 'INTERNSHIP COMPLETION'
   },
   {
-    src: 'assets/certificates/ignite-infinite.jpg',
+    src: 'assets/certificates/I%26I%20Internship%20Letter%20Areeb%20Nadeem.pdf.pdf',
     title: 'Ignite and Infinite',
     year: '2026 · Software Engineering Intern',
     type: 'INTERNSHIP COMPLETION LETTER',
-    label: 'Ignite and Infinite'
+    label: 'Ignite and Infinite',
+    format: 'pdf'
   },
   {
-    src: 'assets/certificates/ieeep.webp',
+    src: 'assets/certificates/2447e98a-82c6-46c4-8eb2-0ac85449f1e6.jpeg',
     title: '15th IEEEP Fair 2026',
     year: '18–20 August 2026 · Expo Centre Karachi',
     type: 'CERTIFICATE OF APPRECIATION',
     label: 'IEEEP Fair'
   },
   {
-    src: 'assets/certificates/sindh-youth.webp',
+    src: 'assets/certificates/7989b217-add2-4ea1-ba40-1be98e24cbcf.jpeg',
     title: 'Sindh Youth Science & Tech Festival',
     year: '28–30 November 2025 · Government of Sindh',
     type: 'CERTIFICATE OF PARTICIPATION',
@@ -71,7 +73,7 @@ const certificates = [
   }
 ];
 
-// Automatically add new certificate buttons
+// Certificate buttons
 
 const stepper = document.querySelector('.cert-stepper');
 
@@ -97,6 +99,69 @@ if (stepper) {
     'repeat(auto-fit, minmax(min(140px, 100%), 1fr))';
 }
 
+// Image and PDF viewer
+
+const pdfViewers = new WeakMap();
+
+function renderCertificate(image, certificate, isModal = false) {
+
+  if (pdfViewers.has(image)) {
+    const oldViewer = pdfViewers.get(image);
+    oldViewer.remove();
+    pdfViewers.delete(image);
+  }
+
+  image.style.display = '';
+
+  if (certificate.format === 'pdf') {
+
+    image.style.display = 'none';
+
+    const viewer = document.createElement('div');
+
+    viewer.style.width = '100%';
+    viewer.style.maxWidth = isModal ? '900px' : '100%';
+    viewer.style.margin = '0 auto';
+    viewer.style.textAlign = 'center';
+
+    const pdf = document.createElement('iframe');
+
+    pdf.src = certificate.src;
+    pdf.title = certificate.title;
+    pdf.style.width = '100%';
+    pdf.style.height = isModal ? '75vh' : '500px';
+    pdf.style.border = 'none';
+    pdf.style.borderRadius = '10px';
+    pdf.style.background = '#ffffff';
+
+    const link = document.createElement('a');
+
+    link.href = certificate.src;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Open Certificate PDF ↗';
+    link.style.display = 'inline-block';
+    link.style.margin = '12px';
+    link.style.padding = '10px 20px';
+    link.style.background = '#222222';
+    link.style.color = '#ffffff';
+    link.style.borderRadius = '8px';
+    link.style.textDecoration = 'none';
+
+    viewer.appendChild(pdf);
+    viewer.appendChild(link);
+
+    image.insertAdjacentElement('afterend', viewer);
+    pdfViewers.set(image, viewer);
+
+  } else {
+
+    image.src = certificate.src;
+    image.alt = certificate.title;
+
+  }
+}
+
 // Certificate viewer
 
 let currentCert = 0;
@@ -105,17 +170,19 @@ const certImage = document.getElementById('certificateImage');
 const certTitle = document.getElementById('certificateTitle');
 const certYear = document.getElementById('certificateYear');
 const certType = document.getElementById('certificateType');
+
 const tabs = [...document.querySelectorAll('.cert-tab')];
 
 function selectCert(index) {
+
   const c = certificates[Number(index)];
 
   if (!c) return;
 
   currentCert = Number(index);
 
-  certImage.src = c.src;
-  certImage.alt = c.title;
+  renderCertificate(certImage, c);
+
   certTitle.textContent = c.title;
   certYear.textContent = c.year;
   certType.textContent = c.type;
@@ -129,11 +196,14 @@ function selectCert(index) {
 }
 
 tabs.forEach(t =>
-  t.addEventListener('click', () => selectCert(t.dataset.cert))
+  t.addEventListener('click', () =>
+    selectCert(t.dataset.cert)
+  )
 );
 
 document.querySelectorAll('.certificate-link').forEach(btn =>
   btn.addEventListener('click', () => {
+
     selectCert(btn.dataset.cert);
 
     document.getElementById('certificates')
@@ -149,8 +219,12 @@ const modal = document.getElementById('modal');
 const modalImage = document.getElementById('modalImage');
 
 function openModal() {
-  modalImage.src = certificates[currentCert].src;
-  modalImage.alt = certificates[currentCert].title;
+
+  renderCertificate(
+    modalImage,
+    certificates[currentCert],
+    true
+  );
 
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
@@ -159,6 +233,7 @@ function openModal() {
 }
 
 function closeModal() {
+
   modal.classList.remove('open');
   modal.setAttribute('aria-hidden', 'true');
 
@@ -173,28 +248,41 @@ document.getElementById('modalClose')
 
 document.getElementById('modalPrev')
   .addEventListener('click', () => {
+
     selectCert(
       (currentCert + certificates.length - 1) %
       certificates.length
     );
 
-    modalImage.src = certificates[currentCert].src;
+    renderCertificate(
+      modalImage,
+      certificates[currentCert],
+      true
+    );
   });
 
 document.getElementById('modalNext')
   .addEventListener('click', () => {
+
     selectCert(
       (currentCert + 1) % certificates.length
     );
 
-    modalImage.src = certificates[currentCert].src;
+    renderCertificate(
+      modalImage,
+      certificates[currentCert],
+      true
+    );
   });
 
 modal.addEventListener('click', e => {
+
   if (e.target === modal) closeModal();
+
 });
 
 document.addEventListener('keydown', e => {
+
   if (e.key === 'Escape') closeModal();
 
   if (
@@ -210,13 +298,17 @@ document.addEventListener('keydown', e => {
   ) {
     document.getElementById('modalNext').click();
   }
+
 });
 
 // Vercel/GitHub smart links
 
 (function () {
+
   const cfg = window.__PORTFOLIO_BUILD__ || {};
-  const liveUrl = cfg.deploymentUrl || window.location.origin;
+
+  const liveUrl =
+    cfg.deploymentUrl || window.location.origin;
 
   const portfolioLink =
     document.getElementById('portfolioLink');
@@ -229,12 +321,15 @@ document.addEventListener('keydown', e => {
   }
 
   if (portfolioText) {
+
     try {
       portfolioText.textContent =
         new URL(liveUrl).host + ' ↗';
     } catch (e) {
-      portfolioText.textContent = 'Open live portfolio ↗';
+      portfolioText.textContent =
+        'Open live portfolio ↗';
     }
+
   }
 
   const githubLinks = [
@@ -246,6 +341,7 @@ document.addEventListener('keydown', e => {
     document.getElementById('githubLinkText');
 
   if (cfg.githubUrl) {
+
     githubLinks.forEach(a => {
       a.href = cfg.githubUrl;
       a.removeAttribute('aria-disabled');
@@ -256,18 +352,24 @@ document.addEventListener('keydown', e => {
       githubText.textContent =
         (cfg.repoName || 'Open repository') + ' ↗';
     }
+
   } else {
+
     githubLinks.forEach(a => {
+
       a.href = 'https://github.com/';
       a.classList.add('disabled-link');
 
       a.title =
         'Deploy this portfolio to Vercel by importing your GitHub repository to auto-link it here.';
+
     });
 
     if (githubText) {
       githubText.textContent =
         'GitHub repo auto-links after Vercel Git import';
     }
+
   }
+
 })();
